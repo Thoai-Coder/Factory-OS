@@ -1,0 +1,30 @@
+# Template only. Verify the model context limit independently before use.
+# Keep the key in a private, staging-owned file, outside Git.
+[controller]
+mode = "xpiki"
+max_attempts = 2
+max_sessions = 3
+max_no_progress = 2
+max_repairs = 1
+max_requests_per_day = 12
+max_requests_per_task = 6
+max_requests_per_session = 3
+max_provider_failures = 2
+max_output_tokens = 2048
+max_task_seconds = 600
+session_seconds = 90
+auto_backup = true
+# Required before live use: set the verified provider limit and an operating
+# budget no larger than that limit. The omission intentionally blocks use.
+# The declaration does not itself constitute evidence of verification.
+# model_context_window = ...
+# verified_context_window = ...
+
+[provider]
+base_url = "https://api.xpiki.com/v1"
+model = "gpt-6.3-astra"
+key_file = "/run/afos/config/xpiki.key"
+
+[execution]
+engine = "codex"
+codex_binary = "/run/afos/codex"

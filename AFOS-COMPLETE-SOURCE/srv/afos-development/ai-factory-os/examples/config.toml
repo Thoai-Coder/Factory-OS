@@ -1,0 +1,37 @@
+# File chứa cấu hình thường. Không ghi API key vào đây.
+[controller]
+mode = "mock"
+tick_seconds = 5
+research_interval_seconds = 3600
+max_attempts = 3
+max_sessions = 8
+max_no_progress = 2
+max_repairs = 2
+max_requests_per_day = 120
+max_requests_per_task = 30
+max_request_bytes = 200000
+max_output_tokens = 4096
+max_task_seconds = 3600
+session_seconds = 240
+max_cpu_seconds = 240
+max_memory_mb = 2048
+max_processes = 64
+max_provider_failures = 3
+min_disk_free_mb = 512
+auto_backup = false
+backup_interval_seconds = 86400
+
+[provider]
+base_url = "https://api.orimise.com/v1"
+model = "gpt-6.1-sol"
+# Dùng file secret của tài khoản vận hành mới. Không copy secret vào workspace.
+# key_file = "/etc/ai-factory-os/credentials/orimise.key"
+
+[execution]
+# mock dùng để nghiệm thu offline; codex dùng native binary + Linux isolation.
+engine = "mock"
+codex_binary = "/usr/local/bin/codex"
+
+[telegram]
+# token_file = "/etc/ai-factory-os/credentials/telegram.key"
+owner_id = 0

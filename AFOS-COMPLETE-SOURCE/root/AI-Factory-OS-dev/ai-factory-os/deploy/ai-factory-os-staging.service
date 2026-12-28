@@ -1,0 +1,49 @@
+[Unit]
+Description=AI-Factory OS isolated staging supervisor
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=afos-staging
+Group=afos-staging
+# Bind mounts are private to this unit. Never grant traversal through /root.
+TemporaryFileSystem=/run/afos:ro
+BindReadOnlyPaths=/root/AI-Factory-OS-dev/ai-factory-os/src:/run/afos/src
+BindReadOnlyPaths=/root/AI-Factory-OS-dev/ai-factory-os/.staging/config:/run/afos/config
+BindReadOnlyPaths=/root/AI-Factory-OS-dev/ai-factory-os/.staging/artifacts/bwrap-0.9.0-proc-pid/bwrap:/usr/bin/bwrap
+BindReadOnlyPaths=/opt/node-v24.24.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex:/run/afos/codex
+BindReadOnlyPaths=/opt/node-v24.24.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex-code-mode-host:/run/afos/codex-code-mode-host
+BindPaths=/root/AI-Factory-OS-dev/ai-factory-os/.staging/state:/run/afos/state
+WorkingDirectory=/run/afos/state
+Environment=PYTHONPATH=/run/afos/src
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/run/afos/state/home
+Environment=LANG=C.UTF-8
+LoadCredential=nghimmo.key:/root/.config/ai-factory-os/nghimmo.key
+# A failed local preflight skips startup without consuming API/start budgets.
+ExecCondition=/usr/bin/python3 -m ai_factory --state /run/afos/state --config /run/afos/config/nghimmo.toml doctor
+ExecStart=/usr/bin/python3 -m ai_factory.supervisor --state /run/afos/state --config /run/afos/config/nghimmo.toml
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=120s
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProcSubset=pid
+ReadWritePaths=/run/afos/state
+CPUQuota=200%
+MemoryMax=2G
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

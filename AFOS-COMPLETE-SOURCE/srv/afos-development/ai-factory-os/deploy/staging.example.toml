@@ -1,0 +1,33 @@
+# Bounded acceptance config for deploy/ai-factory-os-staging.service.
+# Copy to .staging/config/staging.toml; secrets must never enter Git.
+[controller]
+mode = "orimise"
+tick_seconds = 5
+max_controller_starts = 3
+max_attempts = 2
+max_sessions = 3
+max_no_progress = 2
+max_repairs = 1
+# Optional public search. Keep false during bounded staging acceptance.
+web_search_enabled = false
+max_requests_per_day = 12
+max_requests_per_task = 6
+max_requests_per_session = 3
+max_provider_failures = 2
+max_request_bytes = 187711
+max_output_tokens = 2048
+max_task_seconds = 600
+session_seconds = 90
+auto_backup = true
+
+[provider]
+base_url = "https://api.orimise.com/v1"
+model = "gpt-6.1-sol"
+key_file = "/run/afos/config/orimise.key"
+
+[execution]
+engine = "codex"
+codex_binary = "/run/afos/codex"
+
+[telegram]
+owner_id = 0

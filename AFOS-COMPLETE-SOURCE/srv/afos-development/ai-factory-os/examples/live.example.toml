@@ -1,0 +1,36 @@
+# Example for separate live state. Do not start until staging acceptance passes.
+[controller]
+mode = "orimise"
+tick_seconds = 5
+research_interval_seconds = 3600
+# Optional public search. Keep false unless the project goal may be sent to Wikipedia.
+web_search_enabled = false
+max_attempts = 3
+max_sessions = 8
+max_no_progress = 2
+max_repairs = 2
+max_requests_per_day = 120
+max_requests_per_task = 30
+max_request_bytes = 187711
+max_output_tokens = 4096
+max_task_seconds = 3600
+session_seconds = 240
+min_disk_free_mb = 512
+auto_backup = true
+backup_interval_seconds = 86400
+
+[provider]
+base_url = "https://api.orimise.com/v1"
+model = "gpt-6.1-sol"
+# Must be a regular 0600 file owned by the service account.
+key_file = "/etc/ai-factory-os/credentials/orimise.key"
+
+[execution]
+engine = "codex"
+# Set to the actual trusted native ELF binary on the new host, not a JS wrapper.
+codex_binary = "/opt/ai-factory-os/bin/codex"
+
+[telegram]
+# A separate bot is required for live staging. Do not reuse the old service's polling token.
+# token_file = "/etc/ai-factory-os/credentials/telegram.key"
+owner_id = 0

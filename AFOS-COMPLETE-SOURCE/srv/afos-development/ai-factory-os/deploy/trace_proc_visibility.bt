@@ -1,0 +1,46 @@
+/* Operator-only diagnostic. No paths, memory contents, credentials or stacks.
+ * Run for at most 10 seconds alongside the fixed, non-root staging probe.
+ * The filter is the dedicated staging UID on this host, never worker input.
+ */
+BEGIN
+{
+  printf("READY\n");
+}
+
+kfunc:vmlinux:mount_too_revealing
+/uid == 995 && comm == "bwrap"/
+{
+  @active[tid] = 1;
+  printf("CHECK magic=%llu flags=%u iflags=%llu mounts=%u\n",
+         args->sb->s_magic, *args->new_mnt_flags, args->sb->s_iflags,
+         curtask->nsproxy->mnt_ns->nr_mounts);
+}
+
+kfunc:vmlinux:is_empty_dir_inode
+/@active[tid]/
+{
+  printf("LOCKED_CHILD_INODE mode=%u\n", args->inode->i_mode);
+}
+
+kretfunc:vmlinux:is_empty_dir_inode
+/@active[tid]/
+{
+  printf("EMPTY_DIR result=%u\n", retval);
+}
+
+kretfunc:vmlinux:mount_too_revealing
+/@active[tid]/
+{
+  printf("VISIBILITY result=%u\n", retval);
+  delete(@active[tid]);
+}
+
+interval:s:10
+{
+  exit();
+}
+
+END
+{
+  clear(@active);
+}

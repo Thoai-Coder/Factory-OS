@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+state/
+*.sqlite3*
+.env
+*.key
+config.local.toml
+.staging/
+evidence/**/state/

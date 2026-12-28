@@ -1,0 +1,38 @@
+[Unit]
+Description=AI-Factory OS supervisor (new isolated instance)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ai-factory-os
+Group=ai-factory-os
+WorkingDirectory=/opt/ai-factory-os
+StateDirectory=ai-factory-os
+StateDirectoryMode=0700
+Environment=PYTHONPATH=/opt/ai-factory-os/src
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecCondition=/usr/bin/python3 -m ai_factory --state /var/lib/ai-factory-os --config /etc/ai-factory-os/config.toml doctor
+ExecStart=/usr/bin/python3 -m ai_factory.supervisor --state /var/lib/ai-factory-os --config /etc/ai-factory-os/config.toml
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=120s
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/var/lib/ai-factory-os
+CPUQuota=200%
+MemoryMax=2G
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

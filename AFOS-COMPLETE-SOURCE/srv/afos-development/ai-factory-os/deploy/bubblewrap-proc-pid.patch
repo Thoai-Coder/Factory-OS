@@ -1,0 +1,43 @@
+--- a/bubblewrap.c
++++ b/bubblewrap.c
+@@ -62,6 +62,8 @@
+ /* Globals to avoid having to use getuid(), since the uid/gid changes during runtime */
+ static uid_t real_uid;
+ static gid_t real_gid;
++static void read_overflowids (void);
++
+ static uid_t overflow_uid;
+ static gid_t overflow_gid;
+ static bool is_privileged; /* See acquire_privs() */
+@@ -970,6 +972,13 @@
+   if (dir_fd < 0)
+     die_with_error ("open /proc/%s failed", dir);
+ 
++  /* Process-only proc hides sysctls. Read overflow IDs only for the
++   * privileged devpts mapping that actually requires them; fail closed
++   * there if the sysctls are unavailable. No guessed fallback IDs. */
++  if (map_root && ((parent_uid != 0 && sandbox_uid != 0) ||
++                   (parent_gid != 0 && sandbox_gid != 0)))
++    read_overflowids ();
++
+   if (map_root && parent_uid != 0 && sandbox_uid != 0)
+     uid_map = xasprintf ("0 %d 1\n"
+                          "%d %d 1\n", overflow_uid, sandbox_uid, parent_uid);
+@@ -1112,7 +1121,7 @@
+       break;
+ 
+     case PRIV_SEP_OP_PROC_MOUNT:
+-      if (mount ("proc", arg1, "proc", MS_NOSUID | MS_NOEXEC | MS_NODEV, NULL) != 0)
++      if (mount ("proc", arg1, "proc", MS_NOSUID | MS_NOEXEC | MS_NODEV, "subset=pid") != 0)
+         die_with_mount_error ("Can't mount proc on %s", arg1);
+       break;
+ 
+@@ -2687,8 +2696,6 @@
+ 
+   /* The initial code is run with high permissions
+      (i.e. CAP_SYS_ADMIN), so take lots of care. */
+-
+-  read_overflowids ();
+ 
+   argv0 = argv[0];
+ 
